@@ -22,6 +22,11 @@ def _somar(tabela: pa.Table, chaves: list[str], medidas: list[str]) -> pa.Table:
     )
 
 
+def _maiores_primeiro(tabela: pa.Table, chaves: list[str]) -> pa.Table:
+    """Ordena por quantidade e desempata pelas chaves, para a saída ser sempre igual."""
+    return tabela.sort_by([("quantidade", "descending"), *((c, "ascending") for c in chaves)])
+
+
 def _um(tabela: pa.Table, nome: str = "quantidade") -> pa.Table:
     return tabela.append_column(nome, pa.repeat(pa.scalar(1, pa.int64()), len(tabela)))
 
@@ -103,10 +108,10 @@ def executar(lago: Lago) -> None:
     socios = _somar(juntas["perfil_socios"], ["tipo_socio", "faixa_etaria"], ["quantidade"])
 
     finais = {
-        "estabelecimentos_ativos": ativos.sort_by([("quantidade", "descending")]),
+        "estabelecimentos_ativos": _maiores_primeiro(ativos, CHAVES_ATIVOS),
         "movimento_mensal": movimento.sort_by([("mes", "ascending"), ("uf", "ascending")]),
         "coorte_abertura": coorte.sort_by("ano"),
-        "perfil_socios": socios.sort_by([("quantidade", "descending")]),
+        "perfil_socios": _maiores_primeiro(socios, ["tipo_socio", "faixa_etaria"]),
     }
     for nome, tabela in finais.items():
         with publicar(lago.particao("ouro", nome)) as pasta:
