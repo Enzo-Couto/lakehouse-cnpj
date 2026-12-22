@@ -90,6 +90,14 @@ def test_reexecucao_nao_duplica_e_bronze_so_refaz_se_mudar(lago, caplog):
     assert prata.contar(lago, "prata", "estabelecimentos") == 1
 
 
+def test_zip_sintetico_nao_depende_da_hora(lago, monkeypatch):
+    caminho = lago.entrada / "Empresas0.zip"
+    antes = caminho.read_bytes()
+    monkeypatch.setattr("time.time", lambda: 2_000_000_000.0)
+    escrever(lago)
+    assert caminho.read_bytes() == antes
+
+
 def test_competencias_ficam_isoladas(lago):
     executar(lago)
     outra = Lago(lago.raiz, "2026-02")

@@ -28,8 +28,11 @@ def _zip(lago: Lago, nome: str, linhas: list[list[str]]) -> None:
     texto = io.StringIO()
     csv.writer(texto, delimiter=";", quoting=csv.QUOTE_ALL, lineterminator="\n").writerows(linhas)
     lago.entrada.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(lago.entrada / f"{nome}.zip", "w", zipfile.ZIP_DEFLATED) as pacote:
-        pacote.writestr(f"{nome}.csv", texto.getvalue().encode("latin1"))
+    # ZipInfo sem data usa 1980 fixo: o mesmo conteúdo gera sempre o mesmo hash.
+    membro = zipfile.ZipInfo(f"{nome}.csv")
+    membro.compress_type = zipfile.ZIP_DEFLATED
+    with zipfile.ZipFile(lago.entrada / f"{nome}.zip", "w") as pacote:
+        pacote.writestr(membro, texto.getvalue().encode("latin1"))
 
 
 def gerar(lago: Lago, empresas: int = 5_000, semente: int = 42) -> None:
