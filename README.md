@@ -74,3 +74,7 @@ com Windows, com pico de 101 MB na memória gerenciada pelo Arrow. É uma única
 - São arquivos Parquet simples, sem transações ou histórico de versões como em Delta e Iceberg.
   Durante a troca de uma partição, um leitor simultâneo pode não encontrá-la por um instante.
 - `movimento_mensal` usa a situação atual: um estabelecimento reaberto não aparece como baixa.
+
+## Licença
+
+[MIT](LICENSE)

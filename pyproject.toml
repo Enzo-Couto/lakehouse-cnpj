@@ -7,6 +7,8 @@ name = "lakehouse-cnpj"
 version = "0.1.0"
 description = "Lakehouse em Parquet com os dados abertos de CNPJ da Receita Federal"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = ["pyarrow>=21"]
 
 [project.optional-dependencies]
