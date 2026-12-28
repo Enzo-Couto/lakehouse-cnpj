@@ -45,6 +45,13 @@ def executar(lago: Lago, limite: float = LIMITE_PADRAO) -> dict[str, dict]:
     malformadas = sum(m["malformadas"] for m in manifestos)
     esperado = ler_manifesto(lago, "estabelecimentos")["linhas"]
 
+    # A prata descarta linhas com CNPJ básico inválido nas tabelas sem quarentena.
+    descartadas = max(
+        _fracao(m["linhas"] - prata.contar(lago, "prata", t), m["linhas"])
+        for t, m in zip(prata.TRANSFORMACOES, manifestos, strict=True)
+        if t != "estabelecimentos"
+    )
+
     # nome: (valor medido, máximo aceito)
     medidas = {
         "sem_estabelecimentos": (int(estabelecimentos == 0), 0),
@@ -54,6 +61,7 @@ def executar(lago: Lago, limite: float = LIMITE_PADRAO) -> dict[str, dict]:
         "simples_duplicado": (simples_duplicados, 0),
         "fracao_malformada": (_fracao(malformadas, lidas + malformadas), limite),
         "fracao_cnpj_invalido": (_fracao(rejeitados, esperado), limite),
+        "fracao_cnpj_basico_invalido": (descartadas, limite),
         "fracao_sem_empresa": (_fracao(orfaos, estabelecimentos), limite),
         "fracao_situacao_desconhecida": (_fracao(sem_situacao, estabelecimentos), limite),
     }

@@ -55,7 +55,7 @@ Empresas, Estabelecimentos, Simples, Socios, Cnaes e Municipios. Não há downlo
 - **Reprocessar não duplica.** Cada competência é uma partição substituída por inteiro. A bronze
   compara o SHA-256 dos ZIPs e pula o que não mudou (`--forcar` ignora isso).
 - **Falha não corrompe.** A escrita ocorre em pasta temporária, trocada apenas no final.
-- **Qualidade bloqueia a ouro.** São nove verificações, entre elas duplicidade, linhas perdidas e
+- **Qualidade bloqueia a ouro.** São dez verificações, entre elas duplicidade, linhas perdidas e
   estabelecimentos sem empresa. O relatório fica em `data/qualidade/`.
 - **Privacidade.** Nome e documento de sócios, razão social, contatos e logradouro são descartados
   na leitura. Eles continuam nos ZIPs originais em `data/`, pasta ignorada pelo Git.
