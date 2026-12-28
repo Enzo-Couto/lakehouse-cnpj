@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 import zipfile
+import zlib
 from pathlib import Path
 
 import pyarrow as pa
@@ -57,6 +58,22 @@ def _converter(origem, destino: Path, tabela: str) -> tuple[int, int]:
     return linhas, malformadas
 
 
+def _extrair(caminho: Path, pasta: Path, tabela: str) -> tuple[int, int]:
+    linhas = malformadas = 0
+    try:
+        with zipfile.ZipFile(caminho) as pacote:
+            for i, membro in enumerate(pacote.infolist()):
+                with pacote.open(membro) as origem:
+                    lidas, ruins = _converter(
+                        origem, pasta / f"{caminho.stem}-{i}.parquet", tabela
+                    )
+                linhas += lidas
+                malformadas += ruins
+    except (zipfile.BadZipFile, zlib.error, EOFError) as erro:
+        raise ValueError(f"ZIP corrompido ou incompleto, baixe de novo: {caminho}") from erro
+    return linhas, malformadas
+
+
 def executar(lago: Lago, forcar: bool = False) -> None:
     arquivos = {
         t: sorted(p for p in lago.entrada.glob("*.zip") if p.name.lower().startswith(t))
@@ -75,14 +92,9 @@ def executar(lago: Lago, forcar: bool = False) -> None:
         linhas = malformadas = 0
         with publicar(lago.particao("bronze", tabela)) as pasta:
             for caminho in zips:
-                with zipfile.ZipFile(caminho) as pacote:
-                    for i, membro in enumerate(pacote.infolist()):
-                        with pacote.open(membro) as origem:
-                            lidas, ruins = _converter(
-                                origem, pasta / f"{caminho.stem}-{i}.parquet", tabela
-                            )
-                        linhas += lidas
-                        malformadas += ruins
+                lidas, ruins = _extrair(caminho, pasta, tabela)
+                linhas += lidas
+                malformadas += ruins
             conteudo = {"arquivos": hashes, "linhas": linhas, "malformadas": malformadas}
             (pasta / MANIFESTO).write_text(json.dumps(conteudo, indent=2), "utf-8")
         log.info("bronze.%s: %d linhas, %d malformadas", tabela, linhas, malformadas)
