@@ -120,6 +120,10 @@ def test_cnpj_invalido_vai_para_rejeitados(lago):
         ({"estabelecimentos": [est("90000001"), est("90000001")]}, "cnpj_duplicado"),
         ({"empresas": [emp("90000001"), emp("90000001")]}, "empresa_duplicada"),
         ({"empresas": [emp("90000001")]}, "fracao_sem_empresa"),
+        (
+            {"empresas": [emp("90000001"), emp("90000012"), emp("A000000B"), emp("123")]},
+            "fracao_cnpj_basico_invalido",
+        ),
         ({"estabelecimentos": [est("90000001", dv="00")]}, "fracao_cnpj_invalido"),
         ({"estabelecimentos": [est("90000001", dv="00")]}, "sem_estabelecimentos"),
         ({"estabelecimentos": [est("90000001", "99")]}, "fracao_situacao_desconhecida"),
